@@ -1,4 +1,4 @@
-"""Update just the recently pushed public projects in a profile README."""
+"""Update just the recently pushed public projects in the project list."""
 import html
 import json
 import os
@@ -11,7 +11,7 @@ LIMIT = 5
 EXCLUDE = {".github"}
 START = "<!-- projects:start -->"
 END = "<!-- projects:end -->"
-README = Path(__file__).resolve().parents[2] / "README.md"
+CATALOG = Path(__file__).resolve().parents[2] / "PROJECTS.md"
 
 
 def list_projects(owner, token):
@@ -66,7 +66,7 @@ def projects_block(items):
 
 def refresh(text, items):
     if text.count(START) != 1 or text.count(END) != 1 or text.index(END) < text.index(START):
-        raise ValueError("Keep one intact pair of project markers in README.md")
+        raise ValueError("Keep one intact pair of project markers in PROJECTS.md")
     before = text.partition(START)[0]
     after = text.partition(END)[2]
     return before + START + "\n" + projects_block(items) + "\n" + END + after
@@ -76,11 +76,11 @@ def main():
     owner, repo = os.environ.get("GITHUB_REPOSITORY", "Arist0is/Arist0is").split("/")
     if owner.casefold() != repo.casefold() or not re.fullmatch("[A-Za-z0-9-]+", owner):
         raise ValueError("Run this in the account's profile repository")
-    text = README.read_text(encoding="utf-8")
+    text = CATALOG.read_text(encoding="utf-8")
     items = recent(owner, list_projects(owner, os.getenv("GITHUB_TOKEN")))
     output = refresh(text, items)
     if output != text:
-        README.write_text(output, encoding="utf-8", newline="\n")
+        CATALOG.write_text(output, encoding="utf-8", newline="\n")
     print(f"Public projects displayed: {len(items)}. Changed: {output != text}.")
 
 
